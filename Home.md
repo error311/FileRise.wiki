@@ -16,6 +16,7 @@
 - **[Installation & Setup](./Installation-Setup)** – Step-by-step guides for Docker and manual installations.
 - **[FAQ](./FAQ)** – Common questions and troubleshooting tips.
 - **[Developer Guide](./Developer-Guide)** – Information for contributors and customization.
+- **[Screenshots](./Screenshots)** - Latest screenshots of FileRise.
 
 ## Getting Started
 
