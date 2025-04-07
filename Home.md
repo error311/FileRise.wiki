@@ -1,0 +1,29 @@
+# Welcome to FileRise Wiki
+
+**FileRise** is an open-source, self-hosted web file manager that makes uploading, managing, and sharing files simple and secure. Whether you're a developer, a small team, or a general user, FileRise offers a modern and responsive solution for file management.
+
+## Key Benefits
+
+- **Easy File Uploads:** Drag-and-drop support, chunked uploads, and real-time progress tracking.
+- **Built-in File Editing & Preview:** Edit text files in the browser and preview images, videos, audio, and PDFs.
+- **User-Friendly Interface:** Responsive design with Dark and Light modes to suit your environment.
+- **Robust Security:** Secure authentication with SSO and two-factor auth (2FA), CSRF protection, and controlled file access.
+- **Advanced Operations:** Batch operations, shareable links, folder management, and more.
+
+## Quick Links
+
+- **[Features](./Features)** – Detailed descriptions of all FileRise features.
+- **[Installation & Setup](./Installation-Setup)** – Step-by-step guides for Docker and manual installations.
+- **[FAQ](./FAQ)** – Common questions and troubleshooting tips.
+- **[Developer Guide](./Developer-Guide)** – Information for contributors and customization.
+
+## Getting Started
+
+If you're new to FileRise, we recommend:
+1. **Reading the [Installation & Setup](./Installation-Setup) guide** to get FileRise up and running quickly.
+2. **Exploring the [Features](./Features) page** to see what FileRise can do.
+3. **Checking out the [FAQ](./FAQ) page** for answers to common questions.
+
+## About FileRise
+
+FileRise is designed to be simple, secure, and flexible. We welcome contributions, feedback, and bug reports to help us improve. For more information, visit our [GitHub Repository](https://github.com/error311/FileRise).
