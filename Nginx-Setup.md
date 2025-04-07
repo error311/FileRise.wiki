@@ -22,7 +22,7 @@ server {
     server_name yourdomain.com;  # Replace with your domain or IP
 
     root /var/www/FileRise;      # Path to your FileRise installation
-    index index.php index.html index.htm;
+    index index.html;
 
     # Main location block to handle routing
     location / {
