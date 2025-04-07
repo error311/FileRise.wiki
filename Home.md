@@ -17,6 +17,7 @@
 - **[FAQ](./FAQ)** – Common questions and troubleshooting tips.
 - **[Developer Guide](./Developer-Guide)** – Information for contributors and customization.
 - **[Screenshots](./Screenshots)** - Latest screenshots of FileRise.
+- **[Nginx Setup](./NginxSetup)** - Configure Nginx for running FileRise on your server
 
 ## Getting Started
 
