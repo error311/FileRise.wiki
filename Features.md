@@ -18,6 +18,54 @@
   - Folder-specific metadata is updated accordingly.
   - **Enhanced File Editing Check:** Files with a Content-Length of 0 KB are now allowed to be edited.
 
+## Folder Sharing Feature – Detailed Overview
+
+- **Secure Folder Share Link Creation:**
+  - Generate one-time or expiring public links for entire folders using a dedicated API endpoint (`createFolderShareLink.php`).
+  - Optionally protect shared folders with a password.
+  - Specify the lifespan of the share link in minutes (with a default fallback, e.g. 7 days).
+  - Store folder share tokens separately from file share tokens in a dedicated JSON file (`share_folder_links.json`).
+
+- **Customizable Share Link URL:**
+  - Automatically builds absolute share links using either a defined `BASE_URL` or, if the default is detected, the server’s externally accessible IP address.
+  - Ensures that folder share links point to the correct endpoint (`shareFolder.php`) for viewing shared folder content.
+
+- **Folder Share Modal Interface (FolderShareModal.js):**
+  - Provides a user-friendly modal for generating folder share links.
+  - Includes options for setting link expiration, an optional password, and a checkbox to enable uploads.
+  - Displays the generated share link with a “copy to clipboard” button.
+  - Integrates seamlessly with the folder sharing API endpoints.
+
+- **Shared Folder Access & Presentation (shareFolder.php):**
+  - Processes GET requests to display shared folder contents.
+  - Validates share tokens and, if necessary, prompts for a password when the share is protected.
+  - Lists folder contents with:
+    - **Pagination:** Displays a limited number of items per page (e.g., 10 or 20 items per page) with “Prev”, “Next”, and numbered page navigation controls.
+    - **File Size Display:** File sizes are shown in megabytes (MB), rounded to two decimals for clarity.
+  - Uses robust file-system security checks with `realpath()` to ensure that files are served only from allowed directories.
+  - Provides download links for each file that point to a dedicated secure download endpoint.
+
+- **Secure Public File Download (downloadSharedFile.php):**
+  - A dedicated endpoint that accepts a share token and filename as GET parameters.
+  - Validates the share token, checks that the file exists within the shared folder, and serves files securely.
+  - Sets proper MIME types and content-disposition headers (inline for images, attachment for other file types).
+  - Implements strict path and input sanitization to prevent directory traversal or unauthorized access.
+
+- **Public File Upload Handling (uploadToSharedFolder.php):**
+  - A secure upload endpoint for files uploaded via a shared folder link.
+  - Enforces file size limits (e.g., 50MB) and uses a whitelist for allowed file extensions.
+  - Generates unique filenames (by prepending a unique prefix) to prevent collisions and aid traceability.
+  - Updates file metadata by recording the correct upload date and setting the uploader as “Outside Share” (since public users might not be authenticated).
+  - After a successful upload, the endpoint redirects back to the shared folder view so that the new file appears in the listing.
+  - Updates a dedicated metadata JSON file for the shared folder with the upload date and uploader information.
+
+- **Overall Security Considerations:**
+  - All endpoints perform comprehensive input validation and sanitization (e.g., using regex for folder names, filtering GET/POST parameters).
+  - Secure token generation and password hashing (using PHP’s `random_bytes()` and `password_hash()` functions) help ensure robust security.
+  - CSRF protection is applied where needed (for authenticated file uploads) to safeguard against cross-site forgery.
+  - Separate storage for file share and folder share tokens prevents conflicts between different sharing systems.
+  - The system employs file-system security measures (using `realpath()`) to ensure that only files within allowed directories are accessed or modified.
+
 ## **Built-in File Preview:**
   - Users can quickly preview images, videos, audio and PDFs directly in modal popups without leaving the page.
   - The preview modal supports inline display of images (with proper scaling) and videos with playback controls.
