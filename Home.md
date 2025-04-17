@@ -18,6 +18,7 @@
 - **[Developer Guide](./Developer-Guide)** – Information for contributors and customization.
 - **[Screenshots](./Screenshots)** - Latest screenshots of FileRise.
 - **[Nginx Setup](./Nginx-Setup)** - Configure Nginx for running FileRise on your server
+- **[CLI Client](./CLI-Client)** - Example using OpenAPI Generator CLI
 
 ## Getting Started
 
