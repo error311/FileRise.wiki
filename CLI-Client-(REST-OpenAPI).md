@@ -1,4 +1,4 @@
-# CLI Client
+# CLI Client (REST/OpenAPI)
 
 FileRise publishes a fully compliant OpenAPI v3 spec at [`public/openapi.json`](public/openapi.json).  
 You can use **OpenAPI Generator** or **Swagger Codegen** to scaffold a CLI in your language of choice.
