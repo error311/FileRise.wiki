@@ -8,6 +8,16 @@
   - **File & Folder Grouping:** When many files are dropped, files are automatically grouped into a scrollable wrapper, ensuring the interface remains clean.
   - **Secure Uploads:** All uploads integrate CSRF token validation and other security checks.
 
+## **WebDAV & Programmatic Access**
+- **Mount as a Drive:** Connect FileRise to any WebDAV‑capable client (Windows **Map network drive…**, macOS **Finder → Go → Connect to Server…**, Linux **GVFS/GIO**, Cyberduck, WinSCP, etc.).  
+  - *Folder Only* users are auto‑scoped to `/uploads/<username>`; admins/unrestricted users see the full tree.  
+  - Standard operations (upload, download, rename, move, delete) work exactly as in the browser UI.
+- **cURL / Shell Automation:** Because WebDAV is pure HTTP you can script uploads, downloads, or metadata queries with simple `curl` commands (`PUT`, `GET`, `PROPFIND`, `MOVE`, `DELETE`).  
+  See wiki ► **“[WebDAV via cURL](https://github.com/error311/FileRise/wiki/WebDAV)”** for ready‑made snippets (batch upload, cron‑style backup, etc.).
+- **OpenAPI‑Powered REST:** In parallel with WebDAV, FileRise exposes a complete OpenAPI v3 spec (`public/openapi.json`).  
+  You can autogenerate typed clients (Python, Go, TypeScript, Bash…) or scaffold a CLI in minutes with OpenAPI Generator.  
+  A dedicated wiki page **“[CLI Client (REST / OpenAPI)](https://github.com/error311/FileRise/wiki/CLI-Client-(REST-OpenAPI))”** walks through generation examples.
+
 ## **Built-in File Editing & Renaming**
   - Text-based files (e.g., .txt, .html, .js) can be opened and edited in a modal window using CodeMirror for:
     - Syntax highlighting
