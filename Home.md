@@ -18,7 +18,7 @@
 - **[Developer Guide](./Developer-Guide)** – Information for contributors and customization.
 - **[Screenshots](./Screenshots)** - Latest screenshots of FileRise.
 - **[Nginx Setup](./Nginx-Setup)** - Configure Nginx for running FileRise on your server
-- **[CLI Client](https://github.com/error311/FileRise/wiki/CLI-Client-(REST-OpenAPI))** - Example using OpenAPI Generator CLI
+- **[CLI Client (Rest/OpenAPI)](https://github.com/error311/FileRise/wiki/CLI-Client-(REST-OpenAPI))** - Example using OpenAPI Generator CLI
 - **[WebDAV](./WebDAV)** - How to Mount FileRise via WebDAV
 - **[curl](https://github.com/error311/FileRise/wiki/Accessing-FileRise-via-curl%C2%A0(WebDAV))** - Accessing FileRise via curl (WebDAV)
 
