@@ -20,6 +20,7 @@
 - **[Nginx Setup](./Nginx-Setup)** - Configure Nginx for running FileRise on your server
 - **[CLI Client](./CLI-Client)** - Example using OpenAPI Generator CLI
 - **[WebDAV](./WebDAV)** - How to Mount FileRise via WebDAV
+- **[curl](https://github.com/error311/FileRise/wiki/Accessing-FileRise-via-curl%C2%A0(WebDAV))** - Accessing FileRise via curl (WebDAV)
 
 ## Getting Started
 
