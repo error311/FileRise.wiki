@@ -51,7 +51,7 @@ server {
     }
 
     location ~ ^/(api\.html|openapi\.json)$ {
-        auth_request /auth;   # or your session-check endpoint
+        auth_request /api/auth/auth.php;   # or session-check endpoint
         try_files $uri =404;
     }
 
