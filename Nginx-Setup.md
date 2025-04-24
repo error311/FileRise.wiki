@@ -55,6 +55,13 @@ server {
         try_files $uri =404;
     }
 
+    # block dot-files (including .htaccess) from being served
+    location ~ /\. {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
     # Optional: Cache static files for performance
     location ~* \.(jpg|jpeg|png|gif|css|js|ico)$ {
         expires 30d;
