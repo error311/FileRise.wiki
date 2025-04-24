@@ -19,52 +19,58 @@ Below is a sample Nginx server block configuration for serving FileRise. Adjust 
 ```nginx
 server {
     listen 80;
-    server_name yourdomain.com;  # Replace with your domain or IP
+    server_name yourdomain.com;      # your domain or IP
+    root /var/www/public;   # point at the public folder
+    index index.php index.html;
 
-    root /var/www/FileRise;      # Path to your FileRise installation
-    index index.html;
+    # 1) PHP-FPM for your auth check (internal only)
+    location = /api/auth/auth.php {
+        internal;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/api/auth/auth.php;
+        fastcgi_pass unix:/var/run/php/php8.1-fpm.sock;
+    }
 
-    # Main location block to handle routing
+    # 2) Protect your API docs via auth_request
+    location ~ ^/(api\.html|openapi\.json)$ {
+        auth_request /api/auth/auth.php;
+        error_page 401 = @login;    # redirect if not logged in
+        try_files $uri =404;
+    }
+
+    # 3) Redirect to login when auth_request fails
+    location @login {
+        return 302 /login?redirect=$request_uri;
+    }
+
+    # 4) Main app routing: serve files or fall back to index.php
     location / {
         try_files $uri $uri/ /index.php?$query_string;
     }
 
-    # PHP-FPM configuration: process .php files
+    # 5) PHP-FPM for everyone else
     location ~ \.php$ {
         include fastcgi_params;
         fastcgi_split_path_info ^(.+\.php)(/.+)$;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-        fastcgi_pass unix:/var/run/php/php8.1-fpm.sock;  # Adjust if needed
+        fastcgi_pass unix:/var/run/php/php8.1-fpm.sock;
         fastcgi_index index.php;
     }
 
-    # Deny access to sensitive files and directories
+    # Deny access to dot-files and sensitive paths
     location ~* /(users\.txt|\.htaccess|\.git|metadata) {
         deny all;
     }
-
-    # Disable directory listings for the uploads folder
-    location /uploads/ {
-        autoindex off;
-        # Optionally, deny direct access if desired:
-        # deny all;
-    }
-
-    location ~ ^/(api\.html|openapi\.json)$ {
-        auth_request /api/auth/auth.php;   # or session-check endpoint
-        try_files $uri =404;
-    }
-
-    # block dot-files (including .htaccess) from being served
     location ~ /\. {
         deny all;
         access_log off;
         log_not_found off;
     }
 
-    # Optional: Cache static files for performance
+    # Optional: cache static assets
     location ~* \.(jpg|jpeg|png|gif|css|js|ico)$ {
         expires 30d;
         access_log off;
     }
 }
+```
