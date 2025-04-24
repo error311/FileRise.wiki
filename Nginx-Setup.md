@@ -50,6 +50,11 @@ server {
         # deny all;
     }
 
+    location ~ ^/(api\.html|openapi\.json)$ {
+        auth_request /auth;   # or your session-check endpoint
+        try_files $uri =404;
+    }
+
     # Optional: Cache static files for performance
     location ~* \.(jpg|jpeg|png|gif|css|js|ico)$ {
         expires 30d;
