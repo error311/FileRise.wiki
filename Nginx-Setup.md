@@ -7,7 +7,7 @@ This guide covers how to configure Nginx for running FileRise on your server. Yo
 ## Prerequisites
 
 - **Nginx installed:** Make sure you have Nginx installed on your system.
-- **PHP-FPM installed:** FileRise requires PHP 8.1+ and PHP-FPM to execute PHP files.
+- **PHP-FPM installed:** FileRise requires PHP 8.3+ and PHP-FPM to execute PHP files.
 - **FileRise installed:** Ensure FileRise is deployed on your server (e.g., in `/var/www/FileRise`).
 
 ---
@@ -28,7 +28,7 @@ server {
         internal;
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME $document_root/api/auth/auth.php;
-        fastcgi_pass unix:/var/run/php/php8.1-fpm.sock;
+        fastcgi_pass unix:/var/run/php/php8.3-fpm.sock;
     }
 
     # 2) Protect your API docs via auth_request
