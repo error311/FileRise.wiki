@@ -223,13 +223,50 @@
   - Administrators can customize a global OTPAuth URL template for consistent TOTP provisioning across accounts.
 
 ## **Dynamic Admin Panel**
-  - Features an intuitive interface with Material Icons for quick recognition and access.
-  - Allows administrators to manage authentication settings, user management, and login methods in real time.
-  - Includes real-time validation that prevents the accidental disabling of all authentication methods simultaneously.
-  - **User Permissions Options:**
-    - *Folder Only* gives user their own root folder.
-    - *Read Only* makes it so the user can only read the files.
-    - *Disable Upload* prevents file uploads.
+
+- Features a modern, intuitive interface with Material Icons for quick recognition and navigation.
+- Administrators can manage users, configure authentication (password, TOTP, OIDC), and adjust live system settings without restarts.
+- Includes real-time validation to prevent misconfiguration (e.g., disabling all login methods simultaneously).
+- Fully integrated **Access Control (ACL)** editor with per-folder, per-user permission management.
+
+### **User Permissions & Folder Access**
+- The **User Permissions** modal provides a clear, interactive matrix for each user across all folders.
+- Permissions are enforced server-side and update instantly in the UI after saving.
+
+#### **Core User Flags**
+- **Read Only:** User can browse and download but cannot modify or upload files.
+- **Disable Upload:** Blocks all file uploads, including via drag/drop or WebDAV clients.
+- These global flags apply across all folders but can be overridden by per-folder ACL grants.
+
+#### **Folder-Level Access Control (ACL)**
+Each folder entry allows toggling granular capabilities:
+
+| Permission | Description |
+|-------------|-------------|
+| **Manage (Owner)** | Full control of folder and subfolders. Can edit ACLs, rename/delete/create folders, and share items. Implies all other permissions for that folder and below. |
+| **View (All)** | Allows viewing all files within the folder. Required for folder-level sharing. |
+| **View (Own)** | Restricts visibility to files uploaded by the user only. Ideal for drop zones or limited-access users. |
+| **Write** | Grants general write access — enables renaming, editing, moving, copying, deleting, and extracting files. |
+| **Create** | Allows creating subfolders. Automatically granted to *Manage* users. |
+| **Upload** | Allows uploading new files without granting full write privileges. |
+| **Edit / Rename / Copy / Move / Delete / Extract** | Individually toggleable granular file operations. |
+| **Share File / Share Folder** | Controls sharing capabilities. Folder shares require full View (All). |
+
+#### **Smart Behavior**
+- Enabling **Manage** automatically grants all subordinate permissions for the folder and its subfolders.
+- The admin UI dynamically reflects inherited and overridden states, letting you visualize which folders a user controls.
+- Disabling permissions on subfolders overrides inherited rights locally.
+- Changes are saved atomically — ensuring consistency across all affected folders.
+
+#### **WebDAV & API Integration**
+- All ACL and user permission rules apply identically through the **WebDAV interface** and **API endpoints**.
+- WebDAV enforces the same logic:
+  - **View / View (Own)** → List and read files.
+  - **Upload** → Create new files.
+  - **Edit** → Overwrite existing files.
+  - **Delete** → Remove files.
+  - **Create / Manage** → Make new directories.
+- This ensures consistent behavior between the web UI, API, and network-mounted drives.
 
 ## Advanced Search Implementation
 
