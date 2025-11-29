@@ -35,7 +35,6 @@ docker run -d \
 Alternatively, use **docker-compose**. Save the snippet below as docker-compose.yml and run docker-compose up -d:
 
 ``` yaml
-version: '3'
 services:
   filerise:
     image: error311/filerise-docker:latest
@@ -46,8 +45,10 @@ services:
       TOTAL_UPLOAD_SIZE: "10G"
       SECURE: "false"
       PERSISTENT_TOKENS_KEY: "please_change_this_@@"
+      SCAN_ON_START: "true"   # optional: auto-index existing files
+      CHOWN_ON_START: "true"  # optional: fix perms on first run
     volumes:
-      - ./uploads:/var/www/uploads
+      - /home/user/study_material:/var/www/uploads
       - ./users:/var/www/users
       - ./metadata:/var/www/metadata
 ```
