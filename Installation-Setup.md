@@ -44,11 +44,11 @@ services:
       TIMEZONE: "UTC"
       TOTAL_UPLOAD_SIZE: "10G"
       SECURE: "false"
-      PERSISTENT_TOKENS_KEY: "please_change_this_@@"
+      PERSISTENT_TOKENS_KEY: "default_please_change_this_key"
       SCAN_ON_START: "true"   # optional: auto-index existing files
       CHOWN_ON_START: "true"  # optional: fix perms on first run
     volumes:
-      - /home/user/study_material:/var/www/uploads
+      - ./uploads:/var/www/uploads
       - ./users:/var/www/users
       - ./metadata:/var/www/metadata
 ```
