@@ -82,7 +82,7 @@ You still manage **per-folder ACLs** and **user flags** in FileRise the same way
 
 ## 4. IdP-driven admin role
 
-You can designate an IdP group (for example `filerise-admin`) as the **FileRise admin group**.
+You can designate an IdP group (`filerise-admin`) as the **FileRise admin group**.
 
 Behavior:
 
