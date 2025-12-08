@@ -35,8 +35,8 @@ In your IdP:
 
 1. Create a new **OIDC client / application** for FileRise.
 2. Set:
-   - **Redirect / callback URL** to something like:
-     - `https://your-filerise-host/auth/oidc/callback`
+   - **Redirect / callback URL**:
+     - `https://your-filerise-host/api/auth/auth.php?oidc=callback`
    - Enable standard scopes: `openid profile email` (and `groups`/`roles` if you want group mapping).
 3. Note the:
    - **Issuer / base URL** (e.g. `https://idp.example.com/realms/filerise`)
@@ -55,7 +55,7 @@ In FileRise → **Admin → OIDC & TOTP**:
 
 - **Redirect URI**  
   Must exactly match what you configured in the IdP  
-  (e.g. `https://your-filerise-host/auth/oidc/callback`).
+  (e.g. `https://your-filerise-host/api/auth/auth.php?oidc=callback`).
 
 Save the settings, then use the **Test OIDC discovery** button (see section 5).
 
