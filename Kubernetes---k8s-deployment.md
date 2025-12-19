@@ -87,7 +87,7 @@ spec:
               value: "true"      # index existing files on first run
             - name: CHOWN_ON_START
               value: "true"      # fix ownership on first run
-            # Optional: explicitly define the public URL when behind proxies
+            # Recommended when behind proxies / subpaths:
             # - name: FR_PUBLISHED_URL
             #   value: "https://example.com/files"
           volumeMounts:
@@ -115,25 +115,68 @@ spec:
 
 ### Subpath deployments (e.g. `/files`)
 
-FileRise supports running under a subpath **without strip-prefix middleware**.
+For Traefik/Kubernetes, the recommended pattern is:
 
-- Route `/files` (or `/fr`) **without stripping**
-- Do **not** use `StripPrefix` / `handle_path`
-- Ensure the upstream request path still includes the subpath
+- Route `/files` at the edge (IngressRoute `PathPrefix(`/files`)`)
+- **Strip the `/files` prefix before forwarding to the FileRise service** so the container receives requests at `/`
+- Preserve the external base path using `X-Forwarded-Prefix` (Traefik sets this automatically when using StripPrefix)
+- Set `FR_PUBLISHED_URL` so share links / redirects use the correct public URL
 
-Example (Traefik conceptually):
+✅ Works:
+- `PathPrefix("/files")` + `StripPrefix("/files")` middleware
 
-- ✅ `PathPrefix("/files")`
-- ❌ `StripPrefix("/files")`
+❌ Don’t:
+- Forward `/files/...` to the container without stripping (you’ll see Apache 404 on `/files/`)
 
-If needed, explicitly set:
+Example:
+
+```yaml
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: filerise-strip-files
+  namespace: filerise
+spec:
+  stripPrefix:
+    prefixes:
+      - /files
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: filerise
+  namespace: filerise
+spec:
+  entryPoints:
+    - https
+  routes:
+    - match: Host(`example.com`) && PathPrefix(`/files`)
+      kind: Rule
+      middlewares:
+        - name: filerise-strip-files
+      services:
+        - name: filerise
+          port: 8080
+  tls:
+    secretName: example-tls
+```
+
+Recommended:
 
 ```yaml
 - name: FR_PUBLISHED_URL
   value: "https://example.com/files"
 ```
 
-This ensures share links, portals, and redirects use the correct external URL.
+#### Quick troubleshooting
+
+If you see Apache logs like this inside the FileRise pod:
+
+```
+"GET /files/ HTTP/1.1" 404 ...
+```
+
+…it means the prefix is **not** being stripped before the request reaches the container. Add the Traefik `StripPrefix` middleware.
 
 ---
 
