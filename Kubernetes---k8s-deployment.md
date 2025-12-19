@@ -1,16 +1,20 @@
 # Kubernetes / k8s deployment
 
-FileRise runs fine on Kubernetes — the container just needs persistent storage and the same env vars as the Docker examples.
+FileRise runs cleanly on Kubernetes. The container requires persistent storage and the same environment variables as the Docker examples.
+
+FileRise is **reverse-proxy aware** and supports running under a subpath (e.g. `/files`) when configured correctly.
+
+---
 
 ## 1. Volumes / PVCs
 
-FileRise expects three writable paths:
+FileRise expects the following writable paths:
 
-- `/var/www/uploads` – your actual files  
-- `/var/www/users` – users + Pro license JSON  
-- `/var/www/metadata` – tags, search index, share links, etc.
+- `/var/www/uploads` – user files (and encrypted data, if enabled)
+- `/var/www/users` – users, auth state, and Pro license data
+- `/var/www/metadata` – tags, search index, share links, encryption metadata, etc.
 
-In k8s, you usually back these with PVCs:
+In Kubernetes, these are typically backed by PVCs:
 
 ```yaml
 apiVersion: v1
@@ -43,7 +47,10 @@ spec:
     requests:
       storage: 5Gi
 ```
-(Adjust sizes / StorageClass as needed.)
+
+> 💡 If you enable **folder-level encryption at rest**, both `/uploads` and `/metadata` must be backed up together. Losing either will make encrypted data unrecoverable.
+
+---
 
 ## 2. Deployment example
 
@@ -80,6 +87,9 @@ spec:
               value: "true"      # index existing files on first run
             - name: CHOWN_ON_START
               value: "true"      # fix ownership on first run
+            # Optional: explicitly define the public URL when behind proxies
+            # - name: FR_PUBLISHED_URL
+            #   value: "https://example.com/files"
           volumeMounts:
             - name: uploads
               mountPath: /var/www/uploads
@@ -99,17 +109,63 @@ spec:
             claimName: filerise-metadata
 ```
 
-Then expose it with a `Service` + `Ingress` (or NodePort / LoadBalancer) like any other web app.
+---
 
-## 3. Tips
+## 3. Ingress / reverse proxy notes (important)
 
-- **Use a dedicated folder / PVC**  
-  Point `/var/www/uploads` at a dedicated directory (or subfolder) for FileRise, not the root of a huge media share, so scans and permission fixes stay scoped.
+### Subpath deployments (e.g. `/files`)
 
-- **First run vs restarts**  
-  - First run: `SCAN_ON_START="true"` to index any existing files.  
-  - After that: usually set `SCAN_ON_START="false"` so it doesn’t rescan on every pod restart.  
-  - `CHOWN_ON_START="true"` is convenient on first run; flip it to `"false"` once ownership looks good.
+FileRise supports running under a subpath **without strip-prefix middleware**.
 
-- **One replica**  
-  Out of the box, FileRise assumes a single instance. For multiple replicas you’d want shared sessions + some extra coordination.
+- Route `/files` (or `/fr`) **without stripping**
+- Do **not** use `StripPrefix` / `handle_path`
+- Ensure the upstream request path still includes the subpath
+
+Example (Traefik conceptually):
+
+- ✅ `PathPrefix("/files")`
+- ❌ `StripPrefix("/files")`
+
+If needed, explicitly set:
+
+```yaml
+- name: FR_PUBLISHED_URL
+  value: "https://example.com/files"
+```
+
+This ensures share links, portals, and redirects use the correct external URL.
+
+---
+
+## 4. Encryption at rest (k8s considerations)
+
+If you enable **folder-level encryption at rest**:
+
+- Encryption keys are stored in `/metadata`
+- Encrypted file contents live in `/uploads`
+- **Backups must include both PVCs together**
+- Losing the encryption key makes encrypted data unrecoverable
+
+⚠️ Encrypted folders intentionally disable:
+- WebDAV
+- File/folder sharing
+- ZIP create/extract
+- OnlyOffice editing
+
+This is expected and enforced for safety.
+
+---
+
+## 5. Operational tips
+
+- **Use a dedicated uploads directory / PVC**  
+  Avoid pointing `/uploads` at the root of a massive shared filesystem. This keeps scans and permission fixes scoped.
+
+- **First run vs restarts**
+  - First run: `SCAN_ON_START="true"`
+  - Normal restarts: set `SCAN_ON_START="false"`
+  - `CHOWN_ON_START` is helpful initially; disable once ownership is correct
+
+- **Single replica recommended**
+  FileRise currently assumes a single active instance.  
+  Multiple replicas would require shared sessions and additional coordination.
