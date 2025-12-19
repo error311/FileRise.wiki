@@ -87,14 +87,16 @@ server {
 
 ## Running FileRise under a subpath (e.g. `/files`)
 
-FileRise supports running under a subpath **without stripping the prefix**.
+FileRise supports running under a subpath **without stripping the prefix** when **Nginx + PHP-FPM** is serving the app directly (Nginx handles the subpath routing).
 
-### Key rules
+> Note: For **Traefik/Kubernetes**, use `StripPrefix` + `X-Forwarded-Prefix` (see the Kubernetes wiki). Don’t apply the same “no strip” rule to Traefik.
 
-- ✅ Proxy or serve `/files` **without stripping**
-- ❌ Do NOT use `rewrite`, `alias`, or `try_files` tricks that remove `/files`
-- ❌ Do NOT use `proxy_pass .../` with a trailing slash
-- ❌ Do NOT use prefix stripping (causes broken `/css`, `/vendor`, `/api` URLs)
+### Key rules (Nginx + PHP-FPM)
+
+- ✅ Route or serve `/files` without rewriting it away in a way that breaks routing
+- ✅ Ensure index.php is reached as `/files/index.php` for subpath requests
+- ❌ Do NOT use `proxy_pass .../` with a trailing slash when reverse proxying
+- ❌ Do NOT use prefix stripping when proxying to a backend that expects `/files` (unless that backend is explicitly root-only)
 
 ---
 
@@ -158,7 +160,7 @@ location /files/ {
 }
 ```
 
-> ⚠️ Do **not** use `rewrite` or `proxy_redirect` to strip `/files`.
+> ⚠️ If you are proxying a **root-only** backend, you may need to strip the prefix at Nginx and provide `X-Forwarded-Prefix` (similar to the Traefik pattern).
 
 ---
 
@@ -178,7 +180,7 @@ This is expected behavior.
 
 - ❌ Using `alias` instead of `root`
 - ❌ Using `proxy_pass .../` (trailing slash)
-- ❌ Using strip-prefix rewrites
+- ❌ Stripping/rewriting prefixes without also handling base-path generation
 - ❌ Forgetting to set `FR_PUBLISHED_URL` when using a subpath
 
 ---
@@ -191,5 +193,3 @@ This is expected behavior.
   client_max_body_size 0;
   ```
 - PHP-FPM timeouts may need adjustment for large uploads or ZIP operations.
-
----
