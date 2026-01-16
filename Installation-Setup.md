@@ -117,6 +117,19 @@ sudo chown -R www-data:www-data /var/www/uploads /var/www/users /var/www/metadat
 sudo chmod -R 775 /var/www/uploads /var/www/users /var/www/metadata
 ```
 
+### Sessions directory (manual installs)
+
+Docker creates `/var/www/sessions` automatically on startup. For manual installs:
+
+- If you keep PHP's default session path, no extra setup is needed.
+- If you set `session.save_path = /var/www/sessions` (like the Docker image does), create it:
+
+```bash
+sudo mkdir -p /var/www/sessions
+sudo chown -R www-data:www-data /var/www/sessions
+sudo chmod 700 /var/www/sessions
+```
+
 ### Proxy / subpath notes
 
 - Set `FR_PUBLISHED_URL` to the public URL (e.g. `https://example.com/files`).
