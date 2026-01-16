@@ -14,6 +14,7 @@ FileRise is a self-hosted web file manager with WebDAV, sharing, and per-folder 
 - [Environment variables (full reference)](https://github.com/error311/FileRise/wiki/Environment-Variables-Full-Reference)
 - [Nginx setup](https://github.com/error311/FileRise/wiki/Nginx-Setup)
 - [Reverse proxy and subpath guide](https://github.com/error311/FileRise/wiki/Reverse-Proxy-and-Subpath)
+- [Admin Panel](https://github.com/error311/FileRise/wiki/Admin-Panel)
 - [ACL and permissions model](https://github.com/error311/FileRise/wiki/ACL-and-Permissions)
 - [Kubernetes / k8s deployment](https://github.com/error311/FileRise/wiki/Kubernetes---k8s-deployment)
 - [WebDAV mounting](https://github.com/error311/FileRise/wiki/WebDAV)
