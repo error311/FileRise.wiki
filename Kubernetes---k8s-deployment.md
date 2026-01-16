@@ -1,20 +1,18 @@
 # Kubernetes / k8s deployment
 
-FileRise runs cleanly on Kubernetes. The container requires persistent storage and the same environment variables as the Docker examples.
-
-FileRise is **reverse-proxy aware** and supports running under a subpath (e.g. `/files`) when configured correctly.
+FileRise runs cleanly on Kubernetes. The container needs persistent storage and standard env vars.
 
 ---
 
-## 1. Volumes / PVCs
+## 1) Volumes / PVCs
 
-FileRise expects the following writable paths:
+FileRise expects these writable paths:
 
-- `/var/www/uploads` – user files (and encrypted data, if enabled)
-- `/var/www/users` – users, auth state, and Pro license data
-- `/var/www/metadata` – tags, search index, share links, encryption metadata, etc.
+- `/var/www/uploads` (file data)
+- `/var/www/users` (users, admin config, Pro license)
+- `/var/www/metadata` (indexes, tags, logs)
 
-In Kubernetes, these are typically backed by PVCs:
+Example PVCs:
 
 ```yaml
 apiVersion: v1
@@ -48,11 +46,11 @@ spec:
       storage: 5Gi
 ```
 
-> 💡 If you enable **folder-level encryption at rest**, both `/uploads` and `/metadata` must be backed up together. Losing either will make encrypted data unrecoverable.
+If you enable **encryption at rest**, back up `/uploads` and `/metadata` together.
 
 ---
 
-## 2. Deployment example
+## 2) Deployment example
 
 ```yaml
 apiVersion: apps/v1
@@ -80,16 +78,18 @@ spec:
             - name: TOTAL_UPLOAD_SIZE
               value: "10G"
             - name: SECURE
-              value: "false"
+              value: "true"
             - name: PERSISTENT_TOKENS_KEY
               value: "change_me"
             - name: SCAN_ON_START
-              value: "true"      # index existing files on first run
+              value: "true"
             - name: CHOWN_ON_START
-              value: "true"      # fix ownership on first run
-            # Recommended when behind proxies / subpaths:
+              value: "true"
+            # Recommended behind proxies/subpaths:
             # - name: FR_PUBLISHED_URL
             #   value: "https://example.com/files"
+            # - name: FR_TRUSTED_PROXIES
+            #   value: "10.0.0.0/8"
           volumeMounts:
             - name: uploads
               mountPath: /var/www/uploads
@@ -111,24 +111,18 @@ spec:
 
 ---
 
-## 3. Ingress / reverse proxy notes (important)
+## 3) Ingress / reverse proxy notes
 
 ### Subpath deployments (e.g. `/files`)
 
-For Traefik/Kubernetes, the recommended pattern is:
+For Traefik, the recommended pattern is:
 
-- Route `/files` at the edge (IngressRoute `PathPrefix(`/files`)`)
-- **Strip the `/files` prefix before forwarding to the FileRise service** so the container receives requests at `/`
-- Preserve the external base path using `X-Forwarded-Prefix` (Traefik sets this automatically when using StripPrefix)
-- Set `FR_PUBLISHED_URL` so share links / redirects use the correct public URL
+- Route `PathPrefix("/files")`
+- Strip `/files` before forwarding to the service
+- Preserve the prefix with `X-Forwarded-Prefix`
+- Set `FR_PUBLISHED_URL`
 
-✅ Works:
-- `PathPrefix("/files")` + `StripPrefix("/files")` middleware
-
-❌ Don’t:
-- Forward `/files/...` to the container without stripping (you’ll see Apache 404 on `/files/`)
-
-Example:
+Example Traefik middleware:
 
 ```yaml
 apiVersion: traefik.io/v1alpha1
@@ -140,7 +134,11 @@ spec:
   stripPrefix:
     prefixes:
       - /files
----
+```
+
+IngressRoute example:
+
+```yaml
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -161,54 +159,34 @@ spec:
     secretName: example-tls
 ```
 
-Recommended:
+Recommended env:
 
 ```yaml
 - name: FR_PUBLISHED_URL
   value: "https://example.com/files"
 ```
 
-#### Quick troubleshooting
-
-If you see Apache logs like this inside the FileRise pod:
-
-```
-"GET /files/ HTTP/1.1" 404 ...
-```
-
-…it means the prefix is **not** being stripped before the request reaches the container. Add the Traefik `StripPrefix` middleware.
+If your proxy cannot send `X-Forwarded-Prefix`, set `FR_BASE_PATH=/files` instead.
 
 ---
 
-## 4. Encryption at rest (k8s considerations)
+## 4) Encryption at rest (k8s considerations)
 
-If you enable **folder-level encryption at rest**:
+- Encryption keys live in `/metadata`
+- Encrypted content lives in `/uploads`
+- Back up both PVCs together
 
-- Encryption keys are stored in `/metadata`
-- Encrypted file contents live in `/uploads`
-- **Backups must include both PVCs together**
-- Losing the encryption key makes encrypted data unrecoverable
-
-⚠️ Encrypted folders intentionally disable:
+Encrypted folders disable:
 - WebDAV
-- File/folder sharing
+- Sharing
 - ZIP create/extract
-- OnlyOffice editing
-
-This is expected and enforced for safety.
+- ONLYOFFICE editing
 
 ---
 
-## 5. Operational tips
+## 5) Operational tips
 
-- **Use a dedicated uploads directory / PVC**  
-  Avoid pointing `/uploads` at the root of a massive shared filesystem. This keeps scans and permission fixes scoped.
-
-- **First run vs restarts**
-  - First run: `SCAN_ON_START="true"`
-  - Normal restarts: set `SCAN_ON_START="false"`
-  - `CHOWN_ON_START` is helpful initially; disable once ownership is correct
-
-- **Single replica recommended**
-  FileRise currently assumes a single active instance.  
-  Multiple replicas would require shared sessions and additional coordination.
+- Use a dedicated uploads PVC (avoid mounting massive share roots).
+- `SCAN_ON_START=true` for first run; set `false` for normal restarts.
+- `CHOWN_ON_START=true` is helpful initially; disable after perms are correct.
+- Single replica is recommended (FileRise assumes a single active instance).
