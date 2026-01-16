@@ -37,23 +37,37 @@ Folder ACLs are inherited by default. Admins can override or disable inheritance
 
 ## Permission details (current behavior)
 
-The checks below reflect how FileRise enforces actions today:
+These are the practical rules the app enforces today:
 
-- **Owners/Manage**: full access for the folder; required for moving items and creating subfolders. Owner on a parent folder also allows moving descendants.
-- **View (all)**: requires `read` (or Owner).
-- **View (own)**: requires `read_own`; allows seeing only your own uploads. Upload without View auto-enables View (own).
-- **Write**: grants create, upload, edit, rename, copy, delete, and extract. Does not grant move or share.
-- **Create (files)**: owners OR `create` OR `write`.
-- **Create folder**: owners only.
-- **Upload**: owners OR `upload` OR `write`.
-- **Edit**: owners OR `edit` OR `write`.
-- **Rename**: owners OR `rename` OR `write`.
-- **Copy**: owners OR `copy` OR `write`.
-- **Move (files/folders)**: owners on the folder or any ancestor. The `move` toggle does not currently grant move by itself.
-- **Delete**: owners OR `delete` OR `write`.
-- **Extract**: owners OR `extract` OR `write`.
-- **Share file**: owners OR `share` (the `share_file` toggle is stored but sharing requires `share` today).
-- **Share folder**: `share` plus full view (`read` or owner). `view own` is not sufficient (`share_folder` alone does not grant sharing).
+### Quick rules
+
+- **Owner/Manage** is the umbrella grant for a folder. If a user is an owner, they can do everything in that folder (subject to account flags and source read-only).
+- **Write** is a bundle: create files, upload, edit, rename, copy, delete, extract. It does **not** include move or share.
+- **Move** and **Create folder** are owner-only right now.
+- **Share folder** requires `share` **plus** full view (`read`), not `view own`.
+
+### Action map (minimum non-owner grants)
+
+| Action | Minimum ACL | Notes |
+|--------|-------------|-------|
+| View (all) | `read` | Owner also works. |
+| View (own) | `read_own` | Upload auto-adds `read_own` if view isn’t set. |
+| Upload | `upload` | `write` also works. |
+| Create file | `create` | `write` also works. |
+| Create folder | — | Owner only. |
+| Edit | `edit` | `write` also works. |
+| Rename | `rename` | `write` also works. |
+| Copy | `copy` | `write` also works. |
+| Delete | `delete` | `write` also works. |
+| Extract | `extract` | `write` also works. |
+| Move (files/folders) | — | Owner on the folder or any ancestor. |
+| Share file | `share` | Owner also works. |
+| Share folder | `share` + `read` | Owner also works; `view own` isn’t enough. |
+
+Notes:
+
+- Account-level flags (Read-only / Disable upload / Folder-only) and source read-only still apply even if ACLs allow an action.
+- The `share_file` / `share_folder` toggles are stored but sharing is currently controlled by `share`.
 
 ---
 
