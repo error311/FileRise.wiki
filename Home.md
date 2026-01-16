@@ -11,14 +11,20 @@ FileRise is a self-hosted web file manager with WebDAV, sharing, and per-folder 
 ## Core docs
 
 - [Common environment variables](https://github.com/error311/FileRise/wiki/Common-Env-Variables)
+- [Environment variables (full reference)](https://github.com/error311/FileRise/wiki/Environment-Variables-Full-Reference)
 - [Nginx setup](https://github.com/error311/FileRise/wiki/Nginx-Setup)
+- [Reverse proxy and subpath guide](https://github.com/error311/FileRise/wiki/Reverse-Proxy-and-Subpath)
 - [Kubernetes / k8s deployment](https://github.com/error311/FileRise/wiki/Kubernetes---k8s-deployment)
 - [WebDAV mounting](https://github.com/error311/FileRise/wiki/WebDAV)
 - [WebDAV via curl](https://github.com/error311/FileRise/wiki/Accessing-FileRise-via-curl%C2%A0(WebDAV))
 - [ONLYOFFICE](https://github.com/error311/FileRise/wiki/ONLYOFFICE)
+- [Encryption at rest](https://github.com/error311/FileRise/wiki/Encryption-at-Rest)
 - [OIDC & SSO](https://github.com/error311/FileRise/wiki/OIDC-and-SSO)
 - [CLI client (REST/OpenAPI)](https://github.com/error311/FileRise/wiki/CLI-Client-(REST-OpenAPI))
 - [CIFS/SMB share + metadata scan](https://github.com/error311/FileRise/wiki/CIFS-Share-Setup-and-Automatic-Metadata-Scanning)
+- [Backup and restore](https://github.com/error311/FileRise/wiki/Backup-and-Restore)
+- [Performance tuning](https://github.com/error311/FileRise/wiki/Performance-Tuning)
+- [Pro Sources](https://github.com/error311/FileRise/wiki/Pro-Sources)
 - [Developer guide](https://github.com/error311/FileRise/wiki/Developer-Guide)
 - [Screenshots](https://github.com/error311/FileRise/wiki/Screenshots)
 
