@@ -1,18 +1,49 @@
 # FAQ / Troubleshooting
 
-## **“Upload failed” or large files not uploading:** 
-- Make sure `TOTAL_UPLOAD_SIZE` in config and PHP’s `post_max_size` / `upload_max_filesize` are all set high enough. For extremely large files, you might also need to increase max_execution_time in PHP or rely on the resumable upload feature in smaller chunks.
+## Upload failed or large files not uploading
 
-## **How to enable HTTPS?** 
-- FileRise itself doesn’t handle TLS. Run it behind a reverse proxy like Nginx, Caddy, or Apache with SSL, or use Docker with a companion like nginx-proxy or Caddy. Set `SECURE="true"` env var in Docker so FileRise knows to generate https links.
+- Set `TOTAL_UPLOAD_SIZE` high enough (Docker will update PHP limits automatically).
+- For manual installs, raise `upload_max_filesize` and `post_max_size` in PHP.
+- For Nginx, set `client_max_body_size 0;` if you allow very large uploads.
 
-## **Changing Admin or resetting password:** 
-- Admin can change any user’s password via the UI (User Management section). If you lose admin access, you can edit the `users/users.txt` file on the server – passwords are hashed (bcrypt), but you can delete the admin line and then restart the app to trigger the setup flow again.
+## Share links look wrong behind a proxy
 
-## **Where are my files stored?** 
-- In the `uploads/` directory (or the path you set for `UPLOAD_DIR`). Within it, files are organized in the folder structure you see in the app. Deleted files move to `uploads/trash/`. Tag information is in `metadata/file_metadata`.json and trash metadata in `metadata/trash.json`, etc. Regular backups of these folders is recommended if the data is important.
+- Set `FR_PUBLISHED_URL` to the public URL (including subpath).
+- If the proxy strips the prefix, set `FR_BASE_PATH` or send `X-Forwarded-Prefix`.
+- Set `SECURE=true` when behind HTTPS.
 
-## **Updating FileRise:** 
--If using Docker, pull the new image and recreate the container. For manual installs, download the latest release and replace the files (preserve your `config.php` and the uploads/users/metadata folders). Clear your browser cache if you have issues after an update (in case CSS/JS changed).
+## Permission errors / cannot write files
 
-For more Q&A or to ask for help, please check the Discussions or open an issue.
+- Ensure these paths are writable by the web user:
+  - `/var/www/uploads`
+  - `/var/www/users`
+  - `/var/www/metadata`
+- In Docker, use `CHOWN_ON_START=true` on first run.
+- If running as root, set `PUID`/`PGID` to match your host UID/GID.
+
+## Where is my data stored?
+
+- Files: `/var/www/uploads`
+- Users + admin config + Pro license: `/var/www/users`
+- Metadata + logs: `/var/www/metadata` (logs in `/var/www/metadata/log`)
+
+Back up all three.
+
+## Reset admin / lost password
+
+- If another admin exists, use the Admin UI to reset a password.
+- As a last resort:
+  - Back up `/var/www/users/users.txt`
+  - Remove the admin line (or delete the file)
+  - Restart FileRise to trigger the setup flow
+
+## WebDAV auth issues (Windows)
+
+Windows requires HTTPS for WebDAV by default. If you must use HTTP, enable BasicAuth over HTTP in the registry (see the WebDAV page).
+
+## Updating FileRise
+
+- Docker: pull the new image and recreate the container with the same volumes.
+- Manual: replace app files with the latest release ZIP (keep `/uploads`, `/users`, `/metadata`).
+
+If you still have issues, open a GitHub issue with logs and your install details.
