@@ -2,6 +2,8 @@
 
 These environment variables can be set for Docker or other deployments. Most are optional unless marked required.
 
+Full reference: https://github.com/error311/FileRise/wiki/Environment-Variables-Full-Reference
+
 ## Core
 
 | Variable                | Required | Example                          | What it does |
