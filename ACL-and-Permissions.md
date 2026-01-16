@@ -35,6 +35,28 @@ Folder ACLs are inherited by default. Admins can override or disable inheritance
 
 ---
 
+## Permission details (current behavior)
+
+The checks below reflect how FileRise enforces actions today:
+
+- **Owners/Manage**: full access for the folder; required for moving items and creating subfolders. Owner on a parent folder also allows moving descendants.
+- **View (all)**: requires `read` (or Owner).
+- **View (own)**: requires `read_own`; allows seeing only your own uploads. Upload without View auto-enables View (own).
+- **Write**: grants create, upload, edit, rename, copy, delete, and extract. Does not grant move or share.
+- **Create (files)**: owners OR `create` OR `write`.
+- **Create folder**: owners only.
+- **Upload**: owners OR `upload` OR `write`.
+- **Edit**: owners OR `edit` OR `write`.
+- **Rename**: owners OR `rename` OR `write`.
+- **Copy**: owners OR `copy` OR `write`.
+- **Move (files/folders)**: owners on the folder or any ancestor. The `move` toggle does not currently grant move by itself.
+- **Delete**: owners OR `delete` OR `write`.
+- **Extract**: owners OR `extract` OR `write`.
+- **Share file**: owners OR `share` (the `share_file` toggle is stored but sharing requires `share` today).
+- **Share folder**: `share` plus full view (`read` or owner). `view own` is not sufficient (`share_folder` alone does not grant sharing).
+
+---
+
 ## WebDAV behavior
 
 WebDAV uses the same ACLs as the UI. If a user cannot perform an action in the UI, the same action is blocked over WebDAV.
