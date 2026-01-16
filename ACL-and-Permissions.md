@@ -35,39 +35,38 @@ Folder ACLs are inherited by default. Admins can override or disable inheritance
 
 ---
 
-## Permission details (current behavior)
+## Permission details (Folder Access UI behavior)
 
-These are the practical rules the app enforces today:
+These notes describe what the **Folder Access** screen enforces today.
 
 ### Quick rules
 
-- **Owner/Manage** is the umbrella grant for a folder. If a user is an owner, they can do everything in that folder (subject to account flags and source read-only).
-- **Write** is a bundle: create files, upload, edit, rename, copy, delete, extract. It does **not** include move or share.
-- **Move** and **Create folder** are owner-only right now.
-- **Share folder** requires `share` **plus** full view (`read`), not `view own`.
+- **Manage (Owner)** is the umbrella grant. It auto-enables View (all), file-level actions, and Share, and is required for subfolders and moves.
+- **Create File / Upload / Edit / Rename / Copy / Delete / Extract** are individual file actions. The UI gates each one on its own toggle.
+- **Write** is a shortcut checkbox: it toggles the file-level actions as a group. If any file action is on, Write shows as checked. It does **not** grant extra capabilities beyond those toggles in the UI.
+- **Share File** auto-enables View (own). **Share Folder** auto-enables Manage + View (all) and won’t stay on without them.
 
-### Action map (minimum non-owner grants)
+### Action map (UI gating)
 
-| Action | Minimum ACL | Notes |
-|--------|-------------|-------|
-| View (all) | `read` | Owner also works. |
-| View (own) | `read_own` | Upload auto-adds `read_own` if view isn’t set. |
-| Upload | `upload` | `write` also works. |
-| Create file | `create` | `write` also works. |
-| Create folder | — | Owner only. |
-| Edit | `edit` | `write` also works. |
-| Rename | `rename` | `write` also works. |
-| Copy | `copy` | `write` also works. |
-| Delete | `delete` | `write` also works. |
-| Extract | `extract` | `write` also works. |
-| Move (files/folders) | — | Owner on the folder or any ancestor. |
-| Share file | `share` | Owner also works. |
-| Share folder | `share` + `read` | Owner also works; `view own` isn’t enough. |
+| UI action | Requires | Notes |
+|-----------|----------|-------|
+| View (all) | View (all) | View (own) is disabled when full view is on. |
+| View (own) | View (own) | Upload also auto-enables this if no view is set. |
+| Create file | Create File or Manage | If Create File is off, the New button is disabled. |
+| Upload file | Upload or Manage | |
+| Edit file | Edit or Manage | |
+| Rename file | Rename or Manage | |
+| Copy file | Copy or Manage | |
+| Delete file | Delete or Manage | |
+| Extract archive | Extract or Manage | |
+| Create folder | Manage | Subfolders require Manage/Owner. |
+| Move (files/folders) | Manage | Owner on an ancestor also qualifies. |
+| Share file | Share File | Also sets Share (server side). |
+| Share folder | Share Folder + Manage + View (all) | UI enforces this combination. |
 
 Notes:
 
 - Account-level flags (Read-only / Disable upload / Folder-only) and source read-only still apply even if ACLs allow an action.
-- The `share_file` / `share_folder` toggles are stored but sharing is currently controlled by `share`.
 
 ---
 
