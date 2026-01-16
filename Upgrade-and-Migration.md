@@ -24,6 +24,26 @@ docker pull error311/filerise-docker:vX.Y.Z
 
 ## Manual upgrade
 
+### Option A: scripted update (recommended)
+
+If you installed FileRise from the release ZIP, you can use the helper script in your app folder:
+
+```bash
+sudo bash /path/to/filerise/scripts/update-filerise.sh vX.Y.Z
+```
+
+What it does:
+
+- Creates a backup archive in `/root/backups` (config + data folders).
+- Downloads the release ZIP from GitHub.
+- Syncs new code into `/var/www` while preserving `config/config.php` and data dirs.
+- Runs `composer install` only if `vendor/` is missing.
+
+Requirements: `curl`, `unzip`, `rsync` (and `composer` only if needed).
+If your install path is not `/var/www`, edit `WEBROOT` at the top of the script.
+
+### Option B: manual replace
+
 1. Back up:
 
 - `/var/www/uploads`
