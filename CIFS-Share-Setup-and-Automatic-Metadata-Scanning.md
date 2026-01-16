@@ -1,83 +1,60 @@
-# 📂 CIFS Share Setup and Automatic Metadata Scanning
+# CIFS/SMB share setup + metadata scan
 
-This guide explains how to mount a CIFS (SMB) share and enable automatic metadata scanning in FileRise.
+This guide covers mounting an SMB/CIFS share on the host and using FileRise's metadata scanner.
 
 ---
 
-## 1. Mount the CIFS Share on the Host
-
-Mount the network share locally on the host machine **before** starting the Docker container:
+## 1) Mount the CIFS share on the host
 
 ```bash
-sudo mkdir -p /mnt/cifs_share
-sudo mount -t cifs //your-server/share /mnt/cifs_share \
+sudo mkdir -p /mnt/filerise_share
+sudo mount -t cifs //your-server/share /mnt/filerise_share \
   -o username=youruser,password=yourpass,uid=33,gid=33
 ```
 
-Make sure the `uid` and `gid` match the `www-data` user **inside your FileRise container**. See the next section.
+- `uid`/`gid` should match the `www-data` user inside the container.
+- If you use `PUID`/`PGID` in Docker, align these values with the host mount.
 
 ---
 
-## 2. Determine UID/GID for `www-data`
-
-Run the following inside your running FileRise container to check the UID and GID of `www-data`:
-
-```bash
-docker exec -it <container_name> id www-data
-```
-
-Example output:
-
-```
-uid=33(www-data) gid=33(www-data) groups=33(www-data)
-```
-
-Use the reported `uid` and `gid` when mounting your CIFS share on the host.
-
-On some systems (like Unraid), you may need to use:
-
-```bash
--o uid=99,gid=33
-```
-
-Adjust as needed depending on how your host and container map user permissions.
-
----
-
-## 3. Configure `docker-compose.yml`
-
-Update your Docker Compose configuration to bind the mounted directory and enable scanning:
+## 2) Bind the share into FileRise
 
 ```yaml
 services:
   filerise:
-    image: your-filerise-image
+    image: error311/filerise-docker:latest
     volumes:
-      - /mnt/cifs_share:/var/www/uploads
+      - /mnt/filerise_share:/var/www/uploads
     environment:
-      - SCAN_ON_START=true
+      SCAN_ON_START: "true"
+      CHOWN_ON_START: "true"
+      PUID: "33"
+      PGID: "33"
 ```
 
----
-
-## 4. What Happens on Container Start
-
-If `SCAN_ON_START=true` is set:
-- FileRise runs the `scripts/scan_uploads.php` script
-- It scans `/var/www/uploads`
-- For any new files or folders, metadata is generated in `/var/www/metadata`
-- Metadata includes:
-  - `path`, `type`, `size`
-  - `"user": "Imported"`
-  - `"uploadDate":` current timestamp
+> Tip: Avoid mounting the root of a huge share. Use a dedicated subfolder instead.
 
 ---
 
-## 🧠 Notes
+## 3) What SCAN_ON_START does
 
-- It’s fully CLI-triggered and safe to run repeatedly
-- You can re-run the scanner manually with:
+When `SCAN_ON_START=true`, FileRise runs:
+
+```
+/var/www/scripts/scan_uploads.php
+```
+
+This indexes existing files into `/var/www/metadata` so they appear in the UI.
+
+You can also run it manually:
 
 ```bash
-docker exec -it <container_name> php /var/www/scripts/scan_uploads.php
+docker exec -it <container> php /var/www/scripts/scan_uploads.php
 ```
+
+---
+
+## Notes
+
+- `SCAN_ON_START` is intended for first run or occasional rescan.
+- Once permissions are correct, set `CHOWN_ON_START=false` for faster startups.
