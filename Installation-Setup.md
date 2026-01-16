@@ -1,99 +1,130 @@
-## Installation & Setup
+# Installation & Setup
 
-You can deploy FileRise either by running the **Docker container** (quickest way) or by a **manual installation** on a PHP web server. Both methods are outlined below.
+You can run FileRise with Docker (recommended) or install it on a PHP web server. This page mirrors the README, with additional details for common setups.
 
-### 1. Running with Docker (Recommended)
+## 1) Docker (recommended)
 
-If you have Docker installed, you can get FileRise up and running in minutes:
+### Quick start
 
-- **Pull the image from Docker Hub:**
-
-``` bash
-docker pull error311/filerise-docker:latest
-```
-
-*(For Apple Silicon (M1/M2) users, use --platform linux/amd64 tag until multi-arch support is added.)*
-
-- **Run a container:**
-
-``` bash
+```bash
 docker run -d \
+  --name filerise \
   -p 8080:80 \
   -e TIMEZONE="America/New_York" \
-  -e TOTAL_UPLOAD_SIZE="5G" \
+  -e TOTAL_UPLOAD_SIZE="10G" \
   -e SECURE="false" \
+  -e PERSISTENT_TOKENS_KEY="change_me" \
+  -e SCAN_ON_START="true" \
+  -e CHOWN_ON_START="true" \
   -v ~/filerise/uploads:/var/www/uploads \
   -v ~/filerise/users:/var/www/users \
   -v ~/filerise/metadata:/var/www/metadata \
-  --name filerise \
   error311/filerise-docker:latest
-  ```
+```
 
-  This will start FileRise on port 8080. Visit http://your-server-ip:8080 to access it. Environment variables shown above are optional – for instance, set SECURE="true" to enforce HTTPS (assuming you have SSL at proxy level) and adjust TIMEZONE as needed. The volume mounts ensure your files and user data persist outside the container.
+Visit:
 
-- **Using Docker Compose:**
-Alternatively, use **docker-compose**. Save the snippet below as docker-compose.yml and run docker-compose up -d:
+```
+http://your-server-ip:8080
+```
 
-``` yaml
+On first launch you will be prompted to create the admin user.
+
+> Tip: After permissions are correct, set `CHOWN_ON_START="false"` to avoid recursive chowns on every start.
+
+### docker-compose.yml
+
+```yaml
 services:
   filerise:
     image: error311/filerise-docker:latest
+    container_name: filerise
     ports:
       - "8080:80"
     environment:
-      TIMEZONE: "UTC"
+      TIMEZONE: "America/New_York"
       TOTAL_UPLOAD_SIZE: "10G"
       SECURE: "false"
-      PERSISTENT_TOKENS_KEY: "default_please_change_this_key"
-      SCAN_ON_START: "true"   # optional: auto-index existing files
-      CHOWN_ON_START: "true"  # optional: fix perms on first run
+      PERSISTENT_TOKENS_KEY: "change_me"
+      SCAN_ON_START: "true"   # one-time scan
+      CHOWN_ON_START: "true"  # normalize uploads/metadata perms on first run
     volumes:
       - ./uploads:/var/www/uploads
       - ./users:/var/www/users
       - ./metadata:/var/www/metadata
 ```
 
-FileRise will be accessible at http://localhost:8080 (or your server’s IP). The above example also sets a custom PERSISTENT_TOKENS_KEY (used to encrypt “remember me” tokens) – be sure to change it to a random string for security.
+### Uploads folder recommendation
 
-**First-time Setup:** On first launch, FileRise will detect no users and prompt you to create an **Admin account**. Choose your admin username & password, and you’re in! You can then head to the **User Management** section to add additional users if needed.
+Bind `/var/www/uploads` to a **dedicated folder** (not the root of a massive share). If you want FileRise over an existing share, use a **subfolder** (e.g. `/mnt/media/filerise_root`).
 
-### 2. Manual Installation (PHP/Apache)
+## 2) Manual install (PHP web server)
 
-If you prefer to run FileRise on a traditional web server (LAMP stack or similar):
+### Requirements
 
-- **Requirements:** PHP 8.1 or higher, Apache (with mod_php) or another web server configured for PHP. Ensure PHP extensions json, curl, and zip are enabled. No database needed.
-- **Download Files:** Clone this repo or download the [latest release archive](https://github.com/error311/FileRise/releases).
+- PHP **8.3+**
+- Web server (Apache / Nginx / Caddy + PHP-FPM)
+- PHP extensions: `json`, `curl`, `zip`, and standard defaults
+- No database required
 
-``` bash
-git clone https://github.com/error311/FileRise.git  
+### Recommended layout (default paths)
+
+By default FileRise uses absolute paths:
+
+- `/var/www/uploads`
+- `/var/www/users`
+- `/var/www/metadata`
+
+Install the app code in `/var/www/filerise` and set your DocumentRoot to:
+
+```
+/var/www/filerise/public
 ```
 
-Place the files into your web server’s directory (e.g., /var/www/html/filerise). It can be in a subfolder (just adjust the BASE_URL in config as below).
+### Install from release ZIP (recommended)
 
-- **Composer Dependencies:** If you plan to use OIDC (SSO login), install Composer and run composer install in the FileRise directory. (This pulls in a couple of PHP libraries like jumbojett/openid-connect for OAuth support.) If you skip this, FileRise will still work, but OIDC login won’t be available.
+Get the latest tag from [Releases](https://github.com/error311/FileRise/releases).
 
-- **Folder Permissions:** Ensure the server can write to the following directories (create them if they don’t exist):
+```bash
+cd /var/www
+sudo mkdir -p filerise
+sudo chown -R $USER:$USER /var/www/filerise
+cd /var/www/filerise
 
-``` bash
-mkdir -p uploads users metadata
-chown -R www-data:www-data uploads users metadata   # www-data is Apache user; use appropriate user
-chmod -R 775 uploads users metadata
+VERSION="vX.Y.Z"
+ASSET="FileRise-${VERSION}.zip"
+
+curl -fsSL "https://github.com/error311/FileRise/releases/download/${VERSION}/${ASSET}" -o "${ASSET}"
+unzip "${ASSET}"
 ```
 
-The uploads/ folder is where files go, users/ stores the user credentials file, and metadata/ holds metadata like tags and share links.
+### Install from git (developer mode)
 
-- **Configuration:** Open the config.php file in a text editor. You may want to adjust:
+```bash
+cd /var/www
+sudo git clone https://github.com/error311/FileRise.git filerise
+sudo chown -R $USER:$USER /var/www/filerise
 
-  - BASE_URL – the URL where you will access FileRise (e.g., “https://files.mydomain.com/”). This is used for generating share links.
-  
-  - TIMEZONE and DATE_TIME_FORMAT – match your locale (for correct timestamps). 
-  
-  - TOTAL_UPLOAD_SIZE – max aggregate upload size (default 5G). Also adjust PHP’s upload_max_filesize and post_max_size to at least this value (the Docker start script auto-adjusts PHP limits).
-  
-  - (Optional) PERSISTENT_TOKENS_KEY – set a unique secret if you use “Remember Me” logins, to encrypt the tokens.
-  
-  - Other settings like UPLOAD_DIR, USERS_FILE etc. generally don’t need changes unless you move those folders. Defaults are set for the directories mentioned above.
+cd /var/www/filerise
+composer install
+```
 
-- **Web Server Config:** If using Apache, ensure .htaccess files are allowed or manually add the rules from .htaccess to your Apache config – these disable directory listings and prevent access to certain files. For Nginx or others, you’ll need to replicate those protections (see Wiki: Nginx Setup for examples). Also enable mod_rewrite if not already, as FileRise may use pretty URLs for share links.
+### Create data directories
 
-Now navigate to the FileRise URL in your browser. On first load, you’ll be prompted to create the Admin user (same as Docker setup). After that, the application is ready to use!
+```bash
+sudo mkdir -p /var/www/uploads /var/www/users /var/www/metadata
+sudo chown -R www-data:www-data /var/www/uploads /var/www/users /var/www/metadata
+sudo chmod -R 775 /var/www/uploads /var/www/users /var/www/metadata
+```
+
+### Proxy / subpath notes
+
+- Set `FR_PUBLISHED_URL` to the public URL (e.g. `https://example.com/files`).
+- If your proxy strips the prefix, set `FR_BASE_PATH` or send `X-Forwarded-Prefix`.
+- If you are behind a reverse proxy, set `FR_TRUSTED_PROXIES` and `FR_IP_HEADER`.
+
+### First-run security checklist
+
+- Set `PERSISTENT_TOKENS_KEY` to a strong value.
+- Set `SECURE=true` when running behind TLS.
+- Back up `/var/www/uploads`, `/var/www/users`, `/var/www/metadata`.
