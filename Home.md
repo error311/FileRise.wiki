@@ -10,7 +10,7 @@ FileRise is built around a few simple principles:
 - **Privacy by default.** No telemetry, no tracking, and no required phone-home. FileRise can run fully offline.
 - **Keep it simple.** No external database required. Metadata is stored locally in JSON.
 - **Security and predictability.** Changes are made carefully with an emphasis on stable behavior, safe defaults, and clear documentation.
-- **Sustainable development.** FileRise Core is open source and fully usable on its own. FileRise Pro is an optional paid add-on that funds continued development, maintenance, and support — while keeping Core healthy and actively maintained.
+- **Sustainable development.** FileRise Core is open source and fully usable on its own. FileRise Pro is an optional paid add-on that funds continued development, maintenance, and support which while keeping Core healthy and actively maintained.
 
 ## Start here
 
