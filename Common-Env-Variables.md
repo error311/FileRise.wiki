@@ -40,6 +40,7 @@ Full reference: https://github.com/error311/FileRise/wiki/Environment-Variables-
 |--------------------------|----------|--------------------|--------------|
 | `VIRUS_SCAN_ENABLED`     | no       | `true`             | Enable ClamAV upload scanning. |
 | `VIRUS_SCAN_CMD`         | no       | `clamscan`         | Scanner command (`clamscan`, `clamdscan`, or wrapper). |
+| `VIRUS_SCAN_EXCLUDE_DIRS`| no       | `snapshot, tmp`    | Exclude upload paths relative to the source root (use `s3:/snapshot` for a specific source id). |
 | `CLAMAV_AUTO_UPDATE`     | no       | `true`             | Run `freshclam` on startup (root only). |
 | `FR_FFMPEG_PATH`         | no       | `/usr/bin/ffmpeg`  | FFmpeg path for video thumbnails. |
 | `FR_ENCRYPTION_MASTER_KEY` | no     | `base64:...`       | 32-byte key for encryption-at-rest (hex or `base64:...`). |
