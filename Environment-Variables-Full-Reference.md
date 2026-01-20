@@ -17,6 +17,7 @@ Notes:
 | `TOTAL_UPLOAD_SIZE` | `5G` | Max total upload size per request; used to set PHP upload limits and Apache `LimitRequestBody` in Docker. |
 | `SECURE` | auto | Set `true` when behind HTTPS to generate secure cookies/links. |
 | `PERSISTENT_TOKENS_KEY` | `default_please_change_this_key` | Encrypts stored secrets (tokens, permissions, admin config). Always change in production. |
+| `FR_IGNORE_REGEX` | empty | Newline-separated regex patterns to ignore entries in listings/indexing; env overrides admin config. |
 
 ---
 
