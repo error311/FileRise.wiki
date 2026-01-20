@@ -61,6 +61,7 @@ Notes:
 |---|---|---|
 | `VIRUS_SCAN_ENABLED` | empty | If set, overrides admin setting (`true`/`false`). |
 | `VIRUS_SCAN_CMD` | `clamscan` | Scanner command (`clamscan`, `clamdscan`, or wrapper). |
+| `VIRUS_SCAN_EXCLUDE_DIRS` | empty | Comma or newline separated paths relative to the source root (example: `snapshot`, `tmp`). For Pro sources you can prefix with source id (`s3:/snapshot`). |
 | `CLAMAV_AUTO_UPDATE` | `true` | Run `freshclam` on startup when root. |
 
 ---
