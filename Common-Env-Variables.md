@@ -13,6 +13,7 @@ Full reference: https://github.com/error311/FileRise/wiki/Environment-Variables-
 | `SECURE`                | yes      | `false`                          | Set `true` when behind HTTPS / a reverse proxy so cookies/links use HTTPS. |
 | `PERSISTENT_TOKENS_KEY` | yes      | `change_me_super_secret`         | Encrypts stored secrets (tokens, permissions, admin config). Do not leave default. |
 | `DATE_TIME_FORMAT`      | no       | `Y-m-d H:i`                      | UI date/time format override. |
+| `FR_IGNORE_REGEX`       | no       | `^snapshot/`                     | Newline-separated regex patterns to ignore entries in listings/indexing. |
 | `SCAN_ON_START`         | no       | `true`                           | Run `scan_uploads.php` once at container start to index existing files. |
 | `CHOWN_ON_START`        | no       | `true`                           | Recursively normalizes ownership/permissions on `uploads/` + `metadata/` at startup. |
 | `PUID`                  | no       | `99`                             | Remap `www-data` user to this UID (e.g. Unraid). |
