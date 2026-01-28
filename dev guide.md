@@ -38,4 +38,4 @@ This writes `openapi.json.dist`.
 
 ## Pro note
 
-Keep core usable without Pro and avoid adding core dependencies on the Pro bundle unless explicitly required.
+Pro features live in `FileRisePro/`. Keep core usable without Pro and avoid adding core dependencies on the Pro bundle unless explicitly required.

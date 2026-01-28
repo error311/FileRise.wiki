@@ -112,7 +112,7 @@ Pro adds advanced collaboration and storage features:
 - Audit logs with filters and CSV export
 - Global search across files, folders, users, and permissions
 - Storage explorer (ncdu-style)
-- Multi-storage Sources (local, S3-compatible, SMB/CIFS, SFTP, FTP, WebDAV, Google Drive)
+- Multi-storage Sources (local, S3-compatible, SMB/CIFS, SFTP, FTP, WebDAV, Google Drive, OneDrive, Dropbox)
 - Per-source Trash and cross-source copy/move
 
 See [filerise.net](https://filerise.net) for Pro details.
